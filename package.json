@@ -1,0 +1,34 @@
+{
+  "name": "@okpakorn-source/news-sift-th",
+  "version": "0.1.0",
+  "description": "Thai and English news discovery with Exa, source diversity and citations.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/okpakorn-source/news-sift-th.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "bin": {
+    "news-sift-th": "./bin/news-sift.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "examples",
+    "README.th.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node bin/news-sift.js --demo --markdown",
+    "search": "node bin/news-sift.js"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "now": "2026-06-09T03:00:00Z",
+  "results": [
+    {
+      "title": "เมืองตัวอย่างเปิดเส้นทางจักรยาน 3 สาย",
+      "url": "https://daily.example.org/city?id=31&utm_source=demo",
+      "publishedDate": "2026-06-09T02:40:00Z",
+      "highlights": [
+        "ข้อมูลสมมติสำหรับทดลองค้นข่าว เมืองตัวอย่างเปิดเส้นทางปั่นจักรยานเชื่อมสวนและห้องสมุด"
+      ]
+    },
+    {
+      "title": "เมืองตัวอย่างเปิดเส้นทางจักรยาน ๓ สาย",
+      "url": "https://wire.example.org/th/bike",
+      "publishedDate": "2026-06-09T02:15:00Z"
+    },
+    {
+      "title": "เมืองตัวอย่างเปิดเส้นทางจักรยาน 3 สาย",
+      "url": "https://daily.example.org/city?id=31&fbclid=demo",
+      "publishedDate": "2026-06-09T02:35:00Z"
+    },
+    {
+      "title": "แผนที่จุดจอดจักรยานรอบสถานี",
+      "url": "https://daily.example.org/city?id=32",
+      "publishedDate": "2026-06-09T02:25:00Z"
+    },
+    {
+      "title": "Community group shares a map of new cycle lanes",
+      "url": "https://local.example.org/commute",
+      "publishedDate": "2026-06-09T01:55:00Z",
+      "highlights": [
+        "Fictional example. Volunteers marked water stations and shaded routes."
+      ]
+    },
+    {
+      "title": "เปิดรับฟังความคิดเห็นก่อนสร้างเส้นทาง",
+      "url": "https://daily.example.org/old",
+      "publishedDate": "2026-05-27T08:00:00Z"
+    }
+  ]
+}
