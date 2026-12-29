@@ -4,9 +4,9 @@
 
 Search for Thai or English news and keep the evidence behind each headline.
 News Sift TH is a small server-side Node.js module and command-line tool.
-It sends one query to [Exa Search](https://exa.ai/docs/reference/search),
-removes tracking links, groups matching headlines, and keeps every distinct
-source URL in the group. A reporter can open the sources before writing.
+Use [Exa Search](https://exa.ai/docs/reference/search) alone or compare
+its coverage against RSS, Serper News and Tavily in a single search.
+Each group keeps distinct publisher links and shows which services found them.
 
 ## Try it in a minute
 
@@ -30,7 +30,64 @@ outlet uses Thai digits in its headline, and one article falls outside the
 | Community group shares a map of new cycle lanes | local.example.org | |
 | แผนที่จุดจอดจักรยานรอบสถานี | daily.example.org | |
 
-## Run a live query
+## Try real news without a key
+
+Version 0.2 adapts the maintainer's newsroom RSS reader, Serper and Tavily
+field mappings, and parallel source collector for a standalone library.
+The collection step can run without a database or a web app.
+
+```sh
+node bin/news-sift.js "ไทย" --source rss --markdown
+node bin/news-sift.js "president" --language en --source rss
+npm run check:feeds
+```
+
+RSS mode searches the latest public feeds from Khaosod, Matichon and
+Workpoint Today for Thai, or BBC World for English. The keyword stays local.
+It matches a literal phrase in titles and descriptions. A feed only exposes
+recent items, so a longer window cannot recover entries that have rolled off.
+The built-in client caches each feed for 15 minutes in the current process.
+The manual check reports counts, elapsed time and feed failures. An empty
+result can be valid. The offline test suite never contacts these sites.
+
+## Compare providers
+
+```sh
+node bin/news-sift.js "รถไฟ" --source rss --source exa --hours 12
+```
+
+```js
+import { collectNews } from '@okpakorn-source/news-sift-th';
+
+const digest = await collectNews('รถไฟ', {
+  sources: ['rss', 'exa', 'serper', 'tavily'], hours: 24, timeoutMs: 4000
+});
+console.table(digest.sources);
+for (const story of digest.stories) console.log(story.source, story.via, story.url);
+```
+
+| Source | Server environment variable | Requests per search |
+| --- | --- | --- |
+| rss | none | Up to three public feeds |
+| exa | `EXA_API_KEY` | One Exa lite query |
+| serper | `SERPER_API_KEY` | One Google News query via Serper |
+| tavily | `TAVILY_API_KEY` | One Tavily basic news search |
+
+Only enable services you intend to pay for. The CLI defaults to Exa for
+compatibility. `collectNews()` defaults to RSS. Repeating a provider never
+bills a second call. A missing key stops the entire plan before dispatch.
+You can also provide `keys` with server-side values indexed by service.
+The selected services run concurrently under one deadline. Each receives
+its own credential and uses a fixed HTTPS endpoint with redirects disabled.
+
+The `sources` array gives the status of each service. Reports from successful
+services survive another service's outage. Check for `partial` (feed outage)
+or `failed` before interpreting missing coverage. Total failure throws.
+`via` lists services that returned the same cleaned URL. `source` identifies
+the publisher hostname. Relative Serper dates are approximate. The library
+filters all publication dates and domains locally before grouping.
+
+## Run a live Exa query
 
 Get an [Exa key](https://dashboard.exa.ai/) and set `EXA_API_KEY` in your
 server environment. You can also put it in a local, ignored `.env` file
@@ -52,7 +109,7 @@ timestamps. Errors go to stderr with a nonzero exit status.
 Install from GitHub in a separate Node.js project. Pin a tag or commit for reproducibility.
 
 ```sh
-npm install github:okpakorn-source/news-sift-th#v0.1.0
+npm install github:okpakorn-source/news-sift-th#v0.2.0
 ```
 
 ```js
@@ -94,7 +151,7 @@ Authenticate and rate-limit any public route you build around it.
 - The first pass shows one lead per hostname, newest first. Additional leads
   from the same host appear in later passes. Two hostnames may share an owner
   or a news wire. A matching headline is only a clue for human review.
-- The `lite` search mode queries Exa's index. There can be a delay before new
+- Exa's `lite` search mode queries its index. There can be a delay before new
   articles appear. A timeout stops the local wait and may still incur usage.
   `NewsSearchError.status` holds the HTTP status when available.
 
@@ -111,7 +168,7 @@ console.log(digest.stories.length); // 1
 
 ### Working with sources
 
-The query, time range and optional domain list are sent to Exa. Keep confidential
+Selected search APIs receive the query and supported filters. Keep confidential
 material out of queries. Treat returned titles, highlights and links as untrusted
 data. Verify dates and claims at the original publisher. Check reuse rights before
 republishing. The [MIT license](LICENSE) covers this code. Publishers retain their

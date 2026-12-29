@@ -1,7 +1,7 @@
 {
   "name": "@okpakorn-source/news-sift-th",
-  "version": "0.1.0",
-  "description": "Thai and English news discovery with Exa, source diversity and citations.",
+  "version": "0.2.0",
+  "description": "Thai and English news search with Exa, RSS, Serper and Tavily, grouped by headline and publisher.",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -28,6 +28,7 @@
   ],
   "scripts": {
     "test": "node --test",
+    "check:feeds": "node examples/check-feeds.js",
     "demo": "node bin/news-sift.js --demo --markdown",
     "search": "node bin/news-sift.js"
   }

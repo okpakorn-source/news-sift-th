@@ -14,6 +14,8 @@ export interface SearchOptions extends NewsFilters {
   fetchImpl?: typeof fetch;
 }
 export interface Article {
+  /** Search services that returned this URL when using collectNews. */
+  via?: NewsSource[];
   title: string;
   url: string;
   source: string;
@@ -35,5 +37,20 @@ export class NewsSearchError extends Error {
   status?: number;
 }
 export function searchNews(topic: string, options?: SearchOptions): Promise<Digest>;
+export type NewsSource = 'rss' | 'exa' | 'serper' | 'tavily';
+export interface CollectOptions extends SearchOptions {
+  sources?: NewsSource[];
+  keys?: Partial<Record<Exclude<NewsSource, 'rss'>, string>>;
+}
+export interface CollectedDigest extends Digest {
+  sources: Array<{
+    source: NewsSource;
+    status: 'ok' | 'partial' | 'failed';
+    received: number;
+    failedFeeds?: number;
+    httpStatus?: number;
+  }>;
+}
+export function collectNews(topic: string, options?: CollectOptions): Promise<CollectedDigest>;
 export function siftNews(rows: readonly unknown[], options?: NewsFilters & { now?: Date }): Digest;
 export function toMarkdown(digest: Digest): string;

@@ -28,9 +28,11 @@ function canonical(raw, domains) {
   try { url = new URL(raw); } catch { return; }
   const host = validDomain(url.hostname);
   if (!host || url.username || url.password) return;
+  if (/(?:[?&#])(?:access_token|token|api_key|secret|password|auth|signature)=/i.test(url.hash)) return;
   if (domains.length && !domains.some(d => host === d || host.endsWith('.' + d))) return;
   // Preserve article IDs, repeated query parameters and client-side routes.
   for (const name of [...url.searchParams.keys()]) {
+    if (/(?:^|[-_])(?:token|key|api[-_]?key|secret|password|signature|auth|session|jwt|access[-_]?token|sig)$/i.test(name)) return;
     if (/^(utm_.*|gclid|fbclid|msclkid|mc_cid|mc_eid)$/i.test(name)) url.searchParams.delete(name);
   }
   if (!/^#!?\//.test(url.hash)) url.hash = '';
@@ -64,13 +66,33 @@ function report(row, f) {
 export function siftNews(rows, options) {
   if (!Array.isArray(rows)) throw new TypeError('Expected an array of Exa results');
   const f = filters(options);
-  const reports = rows.map(row => report(row, f)).filter(Boolean)
-    .sort((a, b) => b.published.localeCompare(a.published));
-  const urls = new Set();
+  return group(rows.map(row => report(row, f)).filter(Boolean), f, rows.length);
+}
+
+export function siftSources(batches, f) {
+  const reports = [];
+  let received = 0;
+  for (const { source, rows } of batches) {
+    received += rows.length;
+    for (const row of rows) {
+      const article = report(row, f);
+      if (article) reports.push({ ...article, via: [source] });
+    }
+  }
+  return group(reports, f, received);
+}
+
+function group(reports, f, received) {
+  reports.sort((a, b) => b.published.localeCompare(a.published));
+  const urls = new Map();
   const byHeadline = new Map();
   for (const article of reports) {
-    if (urls.has(article.url)) continue;
-    urls.add(article.url);
+    const existing = urls.get(article.url);
+    if (existing) {
+      if (article.via && !existing.via.includes(article.via[0])) existing.via.push(article.via[0]);
+      continue;
+    }
+    urls.set(article.url, article);
     const key = headlineKey(article.title) || article.url;
     if (!byHeadline.has(key)) byHeadline.set(key, []);
     byHeadline.get(key).push(article);
@@ -86,7 +108,7 @@ export function siftNews(rows, options) {
   }
   groups.sort((a, b) => a.round - b.round);
   const stories = groups.slice(0, f.limit).map(({ story }, i) => ({ id: i + 1, ...story }));
-  return { since: f.since, until: f.until, received: rows.length, stories };
+  return { since: f.since, until: f.until, received, stories };
 }
 
 const bangkok = new Intl.DateTimeFormat('en-GB', {
